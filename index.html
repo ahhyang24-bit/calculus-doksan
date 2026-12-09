@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e8">
+<title>미적분1 최소성취 보충학습</title>
+<style>
+:root{
+  --pink:#ff7eb6;--pink-d:#e0558f;--pink-l:#ffe3ef;
+  --purple:#a98bff;--purple-l:#efe8ff;
+  --mint:#4fc29d;--mint-l:#e2f7ef;
+  --red:#ff6b6b;--red-l:#ffe8e8;
+  --ink:#3b2140;--sub:#7d6a85;--line:#f3d3e3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color:var(--ink);font-size:17px;line-height:1.55;min-height:100vh;
+  background:linear-gradient(180deg,#fff0f7 0%,#f3ecff 100%);
+}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+.wrap.wide{max-width:960px}
+h3{margin:0 0 8px;font-size:18px}
+
+/* 시작 화면 */
+.hero{text-align:center;padding:12px 0 8px}
+.duo{display:flex;justify-content:center;gap:2px}
+.hero h1{font-size:26px;margin:6px 0 4px;color:var(--pink-d);line-height:1.3}
+.sub{color:var(--sub);margin:0 0 14px;font-size:15px}
+
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;border:2px solid var(--line);box-shadow:0 6px 20px rgba(224,85,143,.10)}
+label{display:block;font-weight:700;margin-bottom:12px;font-size:15px}
+input,select{
+  width:100%;margin-top:6px;padding:14px;font-size:18px;font-family:inherit;
+  border:2px solid var(--line);border-radius:14px;outline:none;background:#fffafc;color:var(--ink)
+}
+input:focus,select:focus{border-color:var(--pink)}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:0}
+
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:10px}
+.btn.primary{background:linear-gradient(135deg,#ff8fc0,#c49bff);color:#fff;box-shadow:0 4px 0 #d86aa0}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #d86aa0}
+.btn.ghost{background:#fff;color:var(--pink-d);border:2px solid var(--pink)}
+.link{display:block;margin:18px auto 0;background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;cursor:pointer;font-family:inherit}
+
+/* 상단바 */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px;color:var(--sub);gap:8px}
+.back{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;color:var(--ink);cursor:pointer;font-family:inherit}
+
+/* 단원 목록 */
+.hello{display:flex;align-items:center;gap:10px}
+.bubble{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:15px;position:relative;flex:1}
+.progress{height:14px;background:var(--pink-l);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#ff8fc0,#b9a2ff);border-radius:99px}
+.part{font-weight:800;color:var(--sub);margin:18px 4px 8px;font-size:15px}
+.unit{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;
+  border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;
+  cursor:pointer;font-family:inherit;color:var(--ink);font-size:17px
+}
+.unit .num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--pink)}
+.unit.int-part .num{background:var(--purple)}
+.unit .t{flex:1;font-weight:700;line-height:1.35}
+.unit .t small{display:block;font-weight:500;color:var(--sub);font-size:13px;margin-top:2px}
+.unit.pass{border-color:#bfe9d9;background:#f6fffb}
+.badge{flex:none;display:inline-block;font-size:13px;font-weight:800;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.badge.pass{background:var(--mint-l);color:#24876a}
+.badge.fail{background:var(--red-l);color:#d04848}
+.badge.none{background:#f2eef4;color:var(--sub)}
+
+/* 문제 화면 */
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps span{flex:1;height:8px;border-radius:99px;background:#f0dbe6}
+.steps .done{background:var(--purple)}
+.steps .now{background:var(--pink)}
+.qno{font-size:14px;font-weight:800;color:var(--pink-d);margin-bottom:6px}
+.qtext{font-size:19px;font-weight:600;line-height:1.8}
+.choices{display:grid;gap:10px}
+.choice{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 16px;
+  background:#fff;border:2px solid var(--line);border-radius:16px;font-size:18px;
+  text-align:left;cursor:pointer;color:var(--ink);font-family:inherit
+}
+.choice .cl{flex:none;color:var(--pink-d);font-weight:800}
+.choice:disabled{cursor:default;opacity:.6}
+.choice.right{border-color:var(--mint);background:var(--mint-l);opacity:1}
+.choice.wrong{border-color:var(--red);background:var(--red-l);opacity:1}
+.fb{display:flex;gap:10px;align-items:center;border-radius:18px;padding:12px 14px;margin-top:14px}
+.fb svg{flex:none}
+.fb p{margin:4px 0 0;font-size:16px;line-height:1.8}
+.fb.good{background:var(--mint-l)}
+.fb.hint{background:#fff6d9;border:2px dashed #ffcf5c}
+
+/* 수식 */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;margin:0 2px;line-height:1.2}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.int{display:inline-flex;align-items:center;font-size:1.25em;vertical-align:middle}
+.lim{display:inline-flex;flex-direction:column;font-size:.7em;line-height:1.1;margin-left:1px;vertical-align:middle}
+.int .lim{font-size:.55em}
+.lim sup,.lim sub{vertical-align:baseline;font-size:1em}
+
+/* 결과 화면 */
+.result{text-align:center;position:relative;overflow:hidden}
+.rtitle{font-size:24px;font-weight:900;margin:6px 0 0}
+.score{font-size:44px;font-weight:900;color:var(--pink-d);margin:0}
+.review{border-top:2px dashed var(--line);padding-top:12px;margin-top:12px;line-height:1.8}
+.review h4{margin:0 0 6px;font-size:16px;display:flex;align-items:center}
+.ox{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:14px;margin-right:6px;color:#fff}
+.ox.o{background:var(--mint)}
+.ox.x{background:var(--red)}
+.ans{background:var(--purple-l);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:16px;line-height:1.8}
+.sparkle{position:absolute;font-size:22px;color:#ffb3d4;animation:float 2.4s ease-in-out infinite}
+.bob{animation:float 2.8s ease-in-out infinite;display:inline-block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* 교사 화면 */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stats div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{flex:none;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{border:1px solid #f0dbe6;padding:8px 6px;text-align:center;white-space:nowrap}
+th{background:#fff3f8;font-size:13px}
+th.name,td.name{position:sticky;left:0;text-align:left}
+td.name{background:#fff;font-weight:700}
+td small{display:block;color:var(--sub);font-size:11px;font-weight:500}
+.notice{background:#fff6d9;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.rank{border-bottom:1px solid var(--line);padding:12px 0}
+.rank:last-child{border-bottom:0}
+.qsmall{font-size:15px;margin-top:4px;line-height:1.8}
+.bar{height:10px;background:var(--red-l);border-radius:99px;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+.chip{display:inline-block;background:#f2eef4;color:var(--ink);border-radius:99px;padding:3px 9px;font-size:12px;margin:4px 4px 0 0;font-weight:700}
+.chip.rep{background:var(--red-l);color:#c03c3c}
+.hist{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist:last-child{border-bottom:0}
+.howto{padding-left:20px;font-size:15px;line-height:1.7;margin:0 0 10px}
+pre{background:#2d1f33;color:#ffe3ef;padding:12px;border-radius:12px;overflow:auto;font-size:12px;max-height:260px;margin:0}
+.muted{color:var(--sub);font-size:13px}
+code{background:#f6eef9;padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- 구글 시트 연결용 Apps Script 코드 (교사 화면 > 설정 탭에서 복사) -->
+<script type="text/plain" id="gasCode">
+// 미적분1 최소성취 보충학습 기록용 Apps Script
+const SHEET_NAME = '기록';
+const READ_KEY = '1234'; // index.html의 TEACHER_PASSWORD와 똑같이 맞춰 주세요.
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['일시', '학번', '이름', '단원번호', '단원명', '시도', '1번', '2번', '3번', '점수', '결과', '기록ID']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const sh = getSheet_();
+    if (sh.getLastRow() > 1) {
+      const dup = sh.getRange('L:L').createTextFinder(String(d.recordId)).matchEntireCell(true).findNext();
+      if (dup) return ContentService.createTextOutput('duplicate');
+    }
+    const ox = function (v) { return v ? 'O' : 'X'; };
+    sh.appendRow([
+      new Date(d.timestamp), d.studentId, d.name, d.unitId, d.unitName, d.attempt,
+      ox(d.results[0]), ox(d.results[1]), ox(d.results[2]),
+      d.score, d.passed ? '도달' : '미도달', d.recordId
+    ]);
+    return ContentService.createTextOutput('ok');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  if (!e.parameter || e.parameter.key !== READ_KEY) {
+    return json_({ error: '비밀번호가 맞지 않습니다.' });
+  }
+  const rows = getSheet_().getDataRange().getValues().slice(1);
+  const out = rows.filter(function (r) { return r[11]; }).map(function (r) {
+    return {
+      timestamp: new Date(r[0]).getTime(),
+      studentId: String(r[1]),
+      name: String(r[2]),
+      unitId: Number(r[3]),
+      unitName: String(r[4]),
+      attempt: Number(r[5]),
+      results: [r[6] === 'O', r[7] === 'O', r[8] === 'O'],
+      score: Number(r[9]),
+      passed: r[10] === '도달',
+      recordId: String(r[11])
+    };
+  });
+  return json_(out);
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</script>
+
+<script>
+/* =========================================================
+   ★ 선생님이 바꾸는 설정 (여기만 고치면 됩니다)
+   ========================================================= */
+const SHEET_URL = '';            // 구글 Apps Script 웹 앱 주소(…/exec). 비워 두면 이 기기에만 저장됩니다.
+const TEACHER_PASSWORD = '1234'; // 교사용 화면 비밀번호
+const PASS_SCORE = 2;            // 3문제 중 몇 문제를 맞히면 도달인지
+
+/* ---------- 수식 도우미 ---------- */
+const I = (a, b) => `<span class="int">∫<span class="lim"><sup>${b}</sup><sub>${a}</sub></span></span>`;
+const F = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const B = (expr, a, b) => `[ ${expr} ]<span class="lim"><sup>${b}</sup><sub>${a}</sub></span>`;
+
+/* ---------- 문항 데이터 (a = 정답 보기 번호, 0부터 시작) ---------- */
+const UNITS = [
+  { id: 1, part: '미분', title: '함수의 증가와 감소', qs: [
+    { q: `f′(x) &gt; 0 인 구간에서 함수 f(x)는 어떻게 변할까요?`,
+      c: [`증가한다`, `감소한다`, `일정하다`, `항상 0이다`, `알 수 없다`], a: 0,
+      h: `f′(x)는 그래프의 접선의 기울기예요. 기울기가 양수이면 그래프는 올라갈까요, 내려갈까요?`,
+      e: `f′(x) &gt; 0 이면 접선의 기울기가 양수이므로, x가 커질 때 f(x)도 커집니다. 따라서 f(x)는 증가합니다.` },
+    { q: `함수 f(x) = x<sup>2</sup> − 4x 가 감소하는 구간은?`,
+      c: [`x &lt; 2`, `x &gt; 2`, `x &lt; −2`, `x &gt; −2`, `x &lt; 4`], a: 0,
+      h: `f′(x) = 2x − 4 예요. f′(x) &lt; 0, 즉 2x − 4 &lt; 0 을 풀어 보세요.`,
+      e: `f′(x) = 2x − 4 &lt; 0 에서 x &lt; 2 입니다. 따라서 x &lt; 2 에서 감소합니다.` },
+    { q: `함수 f(x) = x<sup>3</sup> − 3x 가 감소하는 구간은?`,
+      c: [`x &lt; −1`, `−1 &lt; x &lt; 1`, `x &gt; 1`, `0 &lt; x &lt; 3`, `x &lt; 0`], a: 1,
+      h: `f′(x) = 3x<sup>2</sup> − 3 = 3(x + 1)(x − 1) 이에요. 이 값이 음수가 되는 x의 범위를 찾아보세요.`,
+      e: `f′(x) = 3(x + 1)(x − 1) &lt; 0 이 되는 범위는 −1 &lt; x &lt; 1 입니다.` }
+  ]},
+  { id: 2, part: '미분', title: '극대와 극소', qs: [
+    { q: `미분가능한 함수 f(x)가 x = a 에서 극값을 가질 때, f′(a)의 값은?`,
+      c: [`0`, `1`, `−1`, `a`, `f(a)`], a: 0,
+      h: `극대·극소인 점에서 접선은 수평이에요. 수평인 직선의 기울기는 얼마일까요?`,
+      e: `미분가능한 함수가 x = a 에서 극값을 가지면 그 점의 접선이 수평이므로 f′(a) = 0 입니다.` },
+    { q: `함수 f(x) = x<sup>2</sup> − 6x + 1 의 극솟값은?`,
+      c: [`−8`, `−5`, `1`, `3`, `8`], a: 0,
+      h: `f′(x) = 2x − 6 = 0 인 x를 먼저 구하고, 그 x를 f(x)에 넣어 보세요.`,
+      e: `f′(x) = 2x − 6 = 0 에서 x = 3 입니다. f(3) = 9 − 18 + 1 = −8 이므로 극솟값은 −8입니다.` },
+    { q: `함수 f(x) = x<sup>3</sup> − 3x 의 극댓값은?`,
+      c: [`−2`, `−1`, `0`, `1`, `2`], a: 4,
+      h: `f′(x) = 3(x + 1)(x − 1) = 0 에서 x = −1 일 때 극대예요. f(−1)을 계산해 보세요.`,
+      e: `x = −1 의 좌우에서 f′(x)의 부호가 + 에서 − 로 바뀌므로 극대입니다. f(−1) = −1 + 3 = 2 이므로 극댓값은 2입니다.` }
+  ]},
+  { id: 3, part: '미분', title: '방정식과 부등식의 활용', qs: [
+    { q: `함수 y = x<sup>3</sup> − 3x 의 그래프와 직선 y = 5 의 교점의 개수는?`,
+      c: [`0`, `1`, `2`, `3`, `4`], a: 1,
+      h: `y = x<sup>3</sup> − 3x 의 극댓값은 2, 극솟값은 −2예요. 직선 y = 5는 극댓값보다 위에 있나요, 아래에 있나요?`,
+      e: `5는 극댓값 2보다 크므로 직선 y = 5는 그래프와 한 번만 만납니다. 교점은 1개입니다.` },
+    { q: `방정식 x<sup>3</sup> − 3x + 1 = 0 의 서로 다른 실근의 개수는?`,
+      c: [`0`, `1`, `2`, `3`, `4`], a: 3,
+      h: `f(x) = x<sup>3</sup> − 3x + 1 로 놓으면 극댓값은 f(−1), 극솟값은 f(1)이에요. 두 값의 부호를 비교해 보세요.`,
+      e: `f(−1) = 3 &gt; 0, f(1) = −1 &lt; 0 으로 극댓값과 극솟값의 부호가 다릅니다. 그래프가 x축과 세 번 만나므로 실근은 3개입니다.` },
+    { q: `모든 실수 x에 대하여 x<sup>2</sup> − 4x + k ≥ 0 이 성립하도록 하는 k의 최솟값은?`,
+      c: [`0`, `2`, `4`, `6`, `8`], a: 2,
+      h: `f(x) = x<sup>2</sup> − 4x + k 는 f′(x) = 2x − 4 = 0, 즉 x = 2 에서 최소예요. f(2) ≥ 0 이 되게 해 보세요.`,
+      e: `최솟값 f(2) = 4 − 8 + k = k − 4 ≥ 0 이어야 하므로 k ≥ 4 입니다. 따라서 k의 최솟값은 4입니다.` }
+  ]},
+  { id: 4, part: '미분', title: '속도와 거리 (미분)', qs: [
+    { q: `수직선 위를 움직이는 점 P의 시각 t에서의 위치가 x(t) = t<sup>2</sup> + 3t 일 때, t = 2 에서 점 P의 속도는?`,
+      c: [`3`, `4`, `5`, `7`, `10`], a: 3,
+      h: `속도는 위치를 미분한 것이에요. v(t) = x′(t) = 2t + 3 에 t = 2를 넣어 보세요.`,
+      e: `v(t) = 2t + 3 이므로 v(2) = 4 + 3 = 7 입니다.` },
+    { q: `점 P의 위치가 x(t) = t<sup>3</sup> − 3t<sup>2</sup> 일 때, t = 2 에서 점 P의 가속도는?`,
+      c: [`−3`, `0`, `3`, `6`, `12`], a: 3,
+      h: `속도는 v(t) = 3t<sup>2</sup> − 6t 이고, 가속도는 v(t)를 한 번 더 미분한 것이에요.`,
+      e: `a(t) = v′(t) = 6t − 6 이므로 a(2) = 12 − 6 = 6 입니다.` },
+    { q: `점 P의 위치가 x(t) = t<sup>2</sup> − 4t 일 때, 점 P가 운동 방향을 바꾸는 시각 t는?`,
+      c: [`0`, `1`, `2`, `3`, `4`], a: 2,
+      h: `운동 방향이 바뀌는 순간에는 속도가 0이에요. v(t) = 2t − 4 = 0 을 풀어 보세요.`,
+      e: `v(t) = 2t − 4 = 0 에서 t = 2 입니다. t = 2 전후로 속도의 부호가 − 에서 + 로 바뀌므로 운동 방향이 바뀝니다.` }
+  ]},
+  { id: 5, part: '적분', title: '부정적분', qs: [
+    { q: `∫ 2x dx 는? (단, C는 적분상수)`,
+      c: [`x<sup>2</sup> + C`, `2x<sup>2</sup> + C`, `2x + C`, `x + C`, `2 + C`], a: 0,
+      h: `미분해서 2x가 되는 함수를 찾아보세요. (x<sup>2</sup>)′ 은 무엇일까요?`,
+      e: `(x<sup>2</sup>)′ = 2x 이므로 ∫ 2x dx = x<sup>2</sup> + C 입니다.` },
+    { q: `∫ (3x<sup>2</sup> + 1) dx 는? (단, C는 적분상수)`,
+      c: [`x<sup>3</sup> + x + C`, `3x<sup>3</sup> + x + C`, `x<sup>3</sup> + C`, `x<sup>2</sup> + x + C`, `6x + C`], a: 0,
+      h: `x<sup>n</sup>을 적분하면 ${F('x<sup>n+1</sup>', 'n + 1')} 이에요. 3x<sup>2</sup>과 1을 따로 적분해 보세요.`,
+      e: `∫ 3x<sup>2</sup> dx = x<sup>3</sup>, ∫ 1 dx = x 이므로 답은 x<sup>3</sup> + x + C 입니다.` },
+    { q: `f′(x) = 2x 이고 f(0) = 3 일 때, f(1)의 값은?`,
+      c: [`2`, `3`, `4`, `5`, `6`], a: 2,
+      h: `f(x) = x<sup>2</sup> + C 로 놓고, f(0) = 3 을 이용해 C를 먼저 구해 보세요.`,
+      e: `f(x) = x<sup>2</sup> + C 에서 f(0) = C = 3 이므로 f(x) = x<sup>2</sup> + 3 입니다. 따라서 f(1) = 4 입니다.` }
+  ]},
+  { id: 6, part: '적분', title: '정적분', qs: [
+    { q: `${I(0, 1)} 2x dx 의 값은?`,
+      c: [`0`, F(1, 2), `1`, `2`, `3`], a: 2,
+      h: `2x의 부정적분은 x<sup>2</sup>이에요. ${B('x<sup>2</sup>', 0, 1)} = 1<sup>2</sup> − 0<sup>2</sup> 을 계산해 보세요.`,
+      e: `${I(0, 1)} 2x dx = ${B('x<sup>2</sup>', 0, 1)} = 1 − 0 = 1 입니다.` },
+    { q: `${I(0, 2)} (x + 1) dx 의 값은?`,
+      c: [`2`, `3`, `4`, `5`, `6`], a: 2,
+      h: `부정적분은 ${F('x<sup>2</sup>', 2)} + x 예요. x = 2를 넣은 값에서 x = 0을 넣은 값을 빼 보세요.`,
+      e: `${B(F('x<sup>2</sup>', 2) + ' + x', 0, 2)} = (2 + 2) − 0 = 4 입니다.` },
+    { q: `${I(1, 2)} 3x<sup>2</sup> dx 의 값은?`,
+      c: [`1`, `3`, `7`, `8`, `9`], a: 2,
+      h: `3x<sup>2</sup>의 부정적분은 x<sup>3</sup>이에요. ${B('x<sup>3</sup>', 1, 2)} = 2<sup>3</sup> − 1<sup>3</sup> 을 계산해 보세요.`,
+      e: `${B('x<sup>3</sup>', 1, 2)} = 8 − 1 = 7 입니다.` }
+  ]},
+  { id: 7, part: '적분', title: '넓이', qs: [
+    { q: `직선 y = 2x 와 x축 및 두 직선 x = 1, x = 2 로 둘러싸인 부분의 넓이는?`,
+      c: [`1`, `2`, `3`, `4`, `5`], a: 2,
+      h: `1 ≤ x ≤ 2 에서 y = 2x ≥ 0 이므로 넓이는 ${I(1, 2)} 2x dx 예요.`,
+      e: `${I(1, 2)} 2x dx = ${B('x<sup>2</sup>', 1, 2)} = 4 − 1 = 3 입니다.` },
+    { q: `곡선 y = x<sup>2</sup> 과 x축 및 두 직선 x = 0, x = 3 으로 둘러싸인 부분의 넓이는?`,
+      c: [`1`, `3`, `6`, `9`, `27`], a: 3,
+      h: `넓이는 ${I(0, 3)} x<sup>2</sup> dx = ${B(F('x<sup>3</sup>', 3), 0, 3)} 이에요.`,
+      e: `${B(F('x<sup>3</sup>', 3), 0, 3)} = ${F(27, 3)} − 0 = 9 입니다.` },
+    { q: `곡선 y = −x<sup>2</sup> + 4 와 x축으로 둘러싸인 부분의 넓이는?`,
+      c: [`4`, F(16, 3), `8`, F(32, 3), `16`], a: 3,
+      h: `−x<sup>2</sup> + 4 = 0 에서 x = −2, 2 예요. ${I('−2', 2)} (4 − x<sup>2</sup>) dx 를 계산해 보세요.`,
+      e: `${B('4x − ' + F('x<sup>3</sup>', 3), '−2', 2)} = (8 − ${F(8, 3)}) − (−8 + ${F(8, 3)}) = 16 − ${F(16, 3)} = ${F(32, 3)} 입니다.` }
+  ]},
+  { id: 8, part: '적분', title: '속도와 거리 (적분)', qs: [
+    { q: `수직선 위를 움직이는 점 P의 시각 t에서의 속도가 v(t) = 2t 일 때, t = 0 에서 t = 3 까지 점 P의 위치의 변화량은?`,
+      c: [`3`, `6`, `9`, `12`, `18`], a: 2,
+      h: `위치의 변화량은 ${I(0, 3)} v(t) dt 예요.`,
+      e: `${I(0, 3)} 2t dt = ${B('t<sup>2</sup>', 0, 3)} = 9 입니다.` },
+    { q: `원점에서 출발한 점 P의 시각 t에서의 속도가 v(t) = 3t<sup>2</sup> 일 때, t = 2 에서 점 P의 위치는?`,
+      c: [`4`, `6`, `8`, `12`, `16`], a: 2,
+      h: `처음 위치가 0이므로, t = 2 에서의 위치는 0 + ${I(0, 2)} 3t<sup>2</sup> dt 예요.`,
+      e: `0 + ${B('t<sup>3</sup>', 0, 2)} = 8 입니다.` },
+    { q: `점 P의 속도가 v(t) = t − 2 일 때, t = 0 에서 t = 4 까지 점 P가 움직인 거리는?`,
+      c: [`0`, `2`, `4`, `6`, `8`], a: 2,
+      h: `움직인 거리는 ${I(0, 4)} |v(t)| dt 예요. 0 ≤ t ≤ 2 에서는 v(t) ≤ 0 이므로 부호를 바꿔서 더해 보세요.`,
+      e: `${I(0, 2)} (2 − t) dt + ${I(2, 4)} (t − 2) dt = 2 + 2 = 4 입니다. 위치의 변화량은 0이지만, 움직인 거리는 4입니다.` }
+  ]}
+];
+
+/* ---------- 공통 도구 ---------- */
+const LS_USER = 'calc1_user';
+const LS_REC = 'calc1_records';
+const CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+const LABELS = ['①', '②', '③', '④', '⑤'];
+
+function load(k, d) {
+  try {
+    const v = localStorage.getItem(k);
+    return v ? JSON.parse(v) : d;
+  } catch (e) {
+    return d;
+  }
+}
+function save(k, v) {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmt(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function shortDate(ts) {
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+function records() { return load(LS_REC, []); }
+function unitById(id) { return UNITS.find(u => u.id === id); }
+function colorsOf(u) { return u.part === '미분' ? ['#ff9cc8', '#ffe0ee'] : ['#b9a2ff', '#ece4ff']; }
+function show(html) {
+  document.getElementById('app').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+function statusOf(recs, sid, unitId) {
+  const r = recs.filter(x => x.studentId === sid && x.unitId === unitId);
+  if (!r.length) return { s: 'none', n: 0, last: null };
+  return {
+    s: r.some(x => x.passed) ? 'pass' : 'fail',
+    n: r.length,
+    last: Math.max(...r.map(x => x.timestamp))
+  };
+}
+
+/* ---------- 오리지널 요정 캐릭터 (SVG) ---------- */
+function fairy(main, light, mood, size) {
+  mood = mood || 'happy';
+  size = size || 96;
+  let mouth;
+  if (mood === 'cheer') {
+    mouth = '<path d="M42 66 Q50 78 58 66 Z" fill="#8a3358"/>';
+  } else if (mood === 'sad') {
+    mouth = '<path d="M44 70 Q50 65 56 70" stroke="#8a3358" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  } else {
+    mouth = '<path d="M43 66 Q50 73 57 66" stroke="#8a3358" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  }
+  const eyes = mood === 'cheer'
+    ? '<path d="M32 54 Q38 47 44 54" stroke="#3b2140" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 54 Q62 47 68 54" stroke="#3b2140" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<ellipse cx="38" cy="53" rx="5.5" ry="7.5" fill="#3b2140"/><ellipse cx="62" cy="53" rx="5.5" ry="7.5" fill="#3b2140"/><circle cx="40" cy="50" r="2.3" fill="#fff"/><circle cx="64" cy="50" r="2.3" fill="#fff"/>';
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+    <ellipse cx="17" cy="56" rx="11" ry="17" fill="${light}" stroke="${main}" stroke-width="2" transform="rotate(-25 17 56)"/>
+    <ellipse cx="83" cy="56" rx="11" ry="17" fill="${light}" stroke="${main}" stroke-width="2" transform="rotate(25 83 56)"/>
+    <path d="M50 27 Q47 17 55 12" stroke="${main}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M55 9 C51 3 44 7 49 13 L55 19 L61 13 C66 7 59 3 55 9 Z" fill="#ff5c9a"/>
+    <circle cx="50" cy="60" r="33" fill="${main}"/>
+    <ellipse cx="40" cy="40" rx="9" ry="5" fill="#fff" opacity=".35" transform="rotate(-20 40 40)"/>
+    ${eyes}
+    <ellipse cx="29" cy="64" rx="5" ry="3.2" fill="#ff6fa5" opacity=".55"/>
+    <ellipse cx="71" cy="64" rx="5" ry="3.2" fill="#ff6fa5" opacity=".55"/>
+    ${mouth}
+    <path d="M50 78 l2.4 4.8 5.3 .8 -3.8 3.7 .9 5.3 -4.8 -2.5 -4.8 2.5 .9 -5.3 -3.8 -3.7 5.3 -.8 z" fill="#fff7b0"/>
+  </svg>`;
+}
+const LUMI = (mood, size) => fairy('#ff9cc8', '#ffe0ee', mood, size); // 미분 요정 루미
+const PORI = (mood, size) => fairy('#b9a2ff', '#ece4ff', mood, size); // 적분 요정 포리
+
+/* ---------- 상태 ---------- */
+let user = load(LS_USER, null);
+let session = null;
+let teacher = { tab: 'matrix', data: [], source: 'local', err: '', pw: '', filter: '' };
+
+/* ---------- 구글 시트 전송 ---------- */
+async function flushQueue() {
+  if (!SHEET_URL) return;
+  const pend = records().filter(r => !r.sent);
+  for (const r of pend) {
+    try {
+      await fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(r)
+      });
+      const all = records();
+      const t = all.find(x => x.recordId === r.recordId);
+      if (t) {
+        t.sent = true;
+        save(LS_REC, all);
+      }
+    } catch (e) {
+      break; // 인터넷이 끊기면 다음에 다시 보냅니다.
+    }
+  }
+}
+
+/* ---------- 1. 시작 화면 ---------- */
+function renderStart() {
+  show(`<div class="wrap">
+    <header class="hero">
+      <div class="duo"><span class="bob">${LUMI('happy', 104)}</span><span class="bob" style="animation-delay:.6s">${PORI('happy', 104)}</span></div>
+      <h1>미적분1<br>최소성취 보충학습</h1>
+      <p class="sub">미분 요정 루미, 적분 요정 포리와 함께<br>8개 단원을 하나씩 도달해 봐요!</p>
+    </header>
+    <div class="card">
+      <label>학번
+        <input id="sid" inputmode="numeric" maxlength="6" placeholder="예: 20124 (2학년 1반 24번)" onkeydown="if(event.key==='Enter')doLogin()">
+      </label>
+      <label>이름
+        <input id="sname" placeholder="예: 홍길동" onkeydown="if(event.key==='Enter')doLogin()">
+      </label>
+      <p id="err" class="err"></p>
+      <button class="btn primary" onclick="doLogin()">시작하기</button>
+    </div>
+    <button class="link" onclick="renderTeacherLogin()">선생님 화면</button>
+  </div>`);
+}
+
+function doLogin() {
+  const sid = document.getElementById('sid').value.trim();
+  const name = document.getElementById('sname').value.trim();
+  const err = document.getElementById('err');
+  if (!/^\d{4,6}$/.test(sid)) {
+    err.textContent = '학번을 숫자로 입력해 주세요. (예: 20124)';
+    return;
+  }
+  if (!name) {
+    err.textContent = '이름을 입력해 주세요.';
+    return;
+  }
+  user = { sid: sid, name: name };
+  save(LS_USER, user);
+  renderUnits();
+}
+
+function changeStudent() {
+  if (!confirm('다른 학생으로 바꿀까요? (지금까지의 기록은 그대로 남아요)')) return;
+  user = null;
+  localStorage.removeItem(LS_USER);
+  renderStart();
+}
+
+/* ---------- 2. 단원 목록 ---------- */
+function renderUnits() {
+  const recs = records().filter(r => r.studentId === user.sid);
+  let pc = 0;
+  const card = u => {
+    const st = statusOf(recs, user.sid, u.id);
+    if (st.s === 'pass') pc++;
+    const label = { none: '시작 전', fail: '재도전', pass: '도달' }[st.s];
+    const info = st.n ? `${st.n}번 도전 · 마지막 ${fmt(st.last)}` : '아직 풀지 않았어요';
+    return `<button class="unit ${st.s === 'pass' ? 'pass' : ''} ${u.part === '적분' ? 'int-part' : ''}" onclick="startUnit(${u.id})">
+      <span class="num">${u.id}</span>
+      <span class="t">${u.title}<small>${info}</small></span>
+      <span class="badge ${st.s}">${label}</span>
+    </button>`;
+  };
+  const diff = UNITS.filter(u => u.part === '미분').map(card).join('');
+  const integ = UNITS.filter(u => u.part === '적분').map(card).join('');
+  const pending = SHEET_URL ? records().filter(r => !r.sent).length : 0;
+  let msg;
+  if (pc === 8) msg = '8개 단원을 모두 도달했어요! 정말 대단해요!';
+  else if (pc === 0) msg = '한 단원씩 천천히 해 봐요. 3문제 중 2문제만 맞히면 도달이에요!';
+  else msg = `벌써 ${pc}개 단원을 도달했어요. 계속 가 볼까요?`;
+
+  show(`<div class="wrap">
+    <div class="topbar"><span><b style="color:var(--ink)">${esc(user.name)}</b> (${esc(user.sid)})</span><button class="back" onclick="changeStudent()">학생 바꾸기</button></div>
+    <div class="card">
+      <div class="hello"><span class="bob">${pc === 8 ? LUMI('cheer', 72) : LUMI('happy', 72)}</span><div class="bubble">${msg}</div></div>
+      <div class="progress"><i style="width:${pc / 8 * 100}%"></i></div>
+      <div class="muted">8개 단원 중 <b>${pc}개</b> 도달${pending ? ` · 선생님께 보내기 대기 ${pending}건 (인터넷 연결 시 자동 전송)` : ''}</div>
+    </div>
+    <div class="part">미분 · 루미의 단원</div>${diff}
+    <div class="part">적분 · 포리의 단원</div>${integ}
+    <button class="link" onclick="renderTeacherLogin()">선생님 화면</button>
+  </div>`);
+}
+
+/* ---------- 3. 문제 풀이 ---------- */
+function startUnit(id) {
+  const u = unitById(id);
+  session = {
+    unitId: id,
+    orders: u.qs.map(q => shuffle(q.c.map((_, i) => i))), // 도전할 때마다 보기 순서 섞기
+    idx: 0,
+    results: [],
+    locked: false
+  };
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const u = unitById(session.unitId);
+  const q = u.qs[session.idx];
+  const order = session.orders[session.idx];
+  const steps = [0, 1, 2].map(i => `<span class="${i < session.idx ? 'done' : i === session.idx ? 'now' : ''}"></span>`).join('');
+  const choices = order.map((oi, k) =>
+    `<button class="choice" id="ch${oi}" onclick="pick(${oi})"><span class="cl">${LABELS[k]}</span><span>${q.c[oi]}</span></button>`
+  ).join('');
+  show(`<div class="wrap">
+    <div class="topbar"><button class="back" onclick="confirmExit()">← 단원 목록</button><span>${u.id}단원 · ${session.idx + 1} / 3</span></div>
+    <div class="steps">${steps}</div>
+    <div class="card">
+      <div class="qno">${u.title} · 문제 ${session.idx + 1}</div>
+      <div class="qtext">${q.q}</div>
+    </div>
+    <div class="choices">${choices}</div>
+    <div id="fb"></div>
+  </div>`);
+}
+
+function pick(oi) {
+  if (session.locked) return;
+  session.locked = true;
+  const u = unitById(session.unitId);
+  const q = u.qs[session.idx];
+  const [m, l] = colorsOf(u);
+  const ok = oi === q.a;
+  session.results[session.idx] = ok;
+  document.querySelectorAll('.choice').forEach(b => { b.disabled = true; });
+  document.getElementById('ch' + oi).classList.add(ok ? 'right' : 'wrong');
+  const last = session.idx === 2;
+  const fb = document.getElementById('fb');
+  // 틀리면 정답은 숨기고 힌트만 보여줍니다.
+  fb.innerHTML = (ok
+    ? `<div class="fb good">${fairy(m, l, 'cheer', 60)}<div><b>정답이에요!</b><p>아주 잘했어요.</p></div></div>`
+    : `<div class="fb hint">${fairy(m, l, 'sad', 60)}<div><b>앗, 아쉬워요. 힌트를 볼까요?</b><p>${q.h}</p></div></div>`)
+    + `<button class="btn primary" onclick="nextQ()">${last ? '결과 보기' : '다음 문제'}</button>`;
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nextQ() {
+  if (session.idx < 2) {
+    session.idx++;
+    session.locked = false;
+    renderQuestion();
+  } else {
+    finish();
+  }
+}
+
+function confirmExit() {
+  if (confirm('지금 나가면 이번 풀이는 기록되지 않아요. 나갈까요?')) renderUnits();
+}
+
+function finish() {
+  const u = unitById(session.unitId);
+  const score = session.results.filter(Boolean).length;
+  const passed = score >= PASS_SCORE;
+  const recs = records();
+  const attempt = recs.filter(r => r.studentId === user.sid && r.unitId === u.id).length + 1;
+  const rec = {
+    recordId: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    timestamp: Date.now(),
+    studentId: user.sid,
+    name: user.name,
+    unitId: u.id,
+    unitName: u.title,
+    attempt: attempt,
+    results: session.results.slice(),
+    score: score,
+    passed: passed,
+    sent: false
+  };
+  recs.push(rec);
+  save(LS_REC, recs);
+  flushQueue();
+  renderResult(rec);
+}
+
+/* ---------- 4. 결과 화면 ---------- */
+function renderResult(rec) {
+  const u = unitById(rec.unitId);
+  const [m, l] = colorsOf(u);
+  const all = records();
+  const allPass = UNITS.every(x => statusOf(all, user.sid, x.id).s === 'pass');
+  const next = UNITS.find(x => x.id !== u.id && statusOf(all, user.sid, x.id).s !== 'pass');
+
+  const review = u.qs.map((q, i) => {
+    const ok = rec.results[i];
+    const extra = rec.passed
+      ? `<div class="ans"><b>정답:</b> ${q.c[q.a]}<br><b>해설:</b> ${q.e}</div>`
+      : (ok ? '' : `<div class="ans"><b>힌트:</b> ${q.h}</div>`);
+    return `<div class="review"><h4><span class="ox ${ok ? 'o' : 'x'}">${ok ? 'O' : 'X'}</span>문제 ${i + 1}</h4><div>${q.q}</div>${extra}</div>`;
+  }).join('');
+
+  const sparkles = rec.passed
+    ? `<span class="sparkle" style="left:8%;top:10%">✦</span><span class="sparkle" style="right:10%;top:16%;animation-delay:.5s">★</span><span class="sparkle" style="left:16%;top:44%;animation-delay:1s">♥</span><span class="sparkle" style="right:16%;top:46%;animation-delay:1.4s">✦</span>`
+    : '';
+  let message;
+  if (rec.passed) {
+    message = allPass ? '8개 단원을 모두 도달했어요! 최고예요!' : `${u.id}단원 「${u.title}」 최소성취수준에 도달했어요.`;
+  } else {
+    message = '3문제 중 2문제를 맞히면 도달이에요. 아래 힌트를 읽고 같은 문제에 다시 도전해 봐요. (보기 순서는 바뀌어요)';
+  }
+
+  show(`<div class="wrap">
+    <div class="card result">
+      ${sparkles}
+      <div class="bob">${fairy(m, l, rec.passed ? 'cheer' : 'happy', 120)}</div>
+      <div class="rtitle">${rec.passed ? '최소성취 도달!' : '조금만 더 힘내요!'}</div>
+      <div class="score">${rec.score} / 3</div>
+      <p class="sub">${message}</p>
+      ${rec.passed ? '' : `<button class="btn primary" onclick="startUnit(${u.id})">다시 도전하기</button>`}
+      ${rec.passed && next ? `<button class="btn primary" onclick="startUnit(${next.id})">다음 단원: ${next.title}</button>` : ''}
+      <button class="btn ghost" onclick="renderUnits()">단원 목록으로</button>
+    </div>
+    <div class="card"><h3>${rec.passed ? '정답과 해설' : '문제 다시 보기'}</h3>${review}</div>
+  </div>`);
+}
+
+/* ---------- 5. 교사용 화면 ---------- */
+function renderTeacherLogin() {
+  show(`<div class="wrap">
+    <div class="topbar"><button class="back" onclick="leaveTeacher()">← 돌아가기</button><span>교사용</span></div>
+    <div class="card">
+      <h3>선생님 비밀번호</h3>
+      <input id="tpw" type="password" inputmode="numeric" placeholder="비밀번호" onkeydown="if(event.key==='Enter')teacherLogin()">
+      <p id="terr" class="err"></p>
+      <button class="btn primary" onclick="teacherLogin()">들어가기</button>
+    </div>
+  </div>`);
+}
+
+function teacherLogin() {
+  const pw = document.getElementById('tpw').value;
+  if (pw !== TEACHER_PASSWORD) {
+    document.getElementById('terr').textContent = '비밀번호가 맞지 않습니다.';
+    return;
+  }
+  teacher.pw = pw;
+  loadTeacherData();
+}
+
+function leaveTeacher() {
+  teacher = { tab: 'matrix', data: [], source: 'local', err: '', pw: '', filter: '' };
+  if (user) renderUnits();
+  else renderStart();
+}
+
+function norm(r) {
+  return {
+    recordId: String(r.recordId || ''),
+    timestamp: Number(r.timestamp) || 0,
+    studentId: String(r.studentId || '').trim(),
+    name: String(r.name || ''),
+    unitId: Number(r.unitId),
+    unitName: String(r.unitName || ''),
+    attempt: Number(r.attempt) || 1,
+    results: Array.isArray(r.results) ? r.results.map(Boolean) : [false, false, false],
+    score: Number(r.score) || 0,
+    passed: r.passed === true || r.passed === 'true'
+  };
+}
+
+async function loadTeacherData() {
+  show(`<div class="wrap"><div class="card" style="text-align:center">${PORI('happy', 80)}<p>기록을 불러오는 중이에요…</p></div></div>`);
+  teacher.err = '';
+  if (SHEET_URL) {
+    try {
+      const res = await fetch(SHEET_URL + '?key=' + encodeURIComponent(teacher.pw));
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error(data.error || '데이터 형식 오류');
+      teacher.data = data.map(norm);
+      teacher.source = 'sheet';
+    } catch (e) {
+      teacher.data = records().map(norm);
+      teacher.source = 'local';
+      teacher.err = '구글 시트에서 불러오지 못해 이 기기에 저장된 기록만 보여줍니다. (' + e.message + ')';
+    }
+  } else {
+    teacher.data = records().map(norm);
+    teacher.source = 'local';
+    teacher.err = '구글 시트가 아직 연결되지 않았습니다. 지금은 이 기기에서 푼 기록만 보입니다. [설정] 탭에서 연결 방법을 확인하세요.';
+  }
+  renderTeacher();
+}
+
+function studentsOf(d) {
+  const m = new Map();
+  d.slice().sort((a, b) => a.timestamp - b.timestamp).forEach(r => m.set(r.studentId, r.name));
+  return [...m.entries()].map(([sid, name]) => ({ sid: sid, name: name })).sort((a, b) => a.sid.localeCompare(b.sid));
+}
+
+function emptyBox() {
+  return `<div class="card" style="text-align:center">${PORI('happy', 80)}<p class="muted">아직 기록이 없어요.</p></div>`;
+}
+
+function tMatrix(d) {
+  const st = studentsOf(d);
+  if (!st.length) return emptyBox();
+  const rows = st.map(s => {
+    let pc = 0;
+    const cells = UNITS.map(u => {
+      const x = statusOf(d, s.sid, u.id);
+      if (x.s === 'pass') pc++;
+      if (x.s === 'none') return '<td><span class="muted">–</span></td>';
+      return `<td><span class="badge ${x.s}">${x.s === 'pass' ? '도달' : '미도달'}</span><small>${x.n}회 · ${shortDate(x.last)}</small></td>`;
+    }).join('');
+    return `<tr><td class="name">${esc(s.name)}<small>${esc(s.sid)}</small></td>${cells}<td><b>${pc}</b>/8</td></tr>`;
+  }).join('');
+  const head = UNITS.map(u => `<th>${CIRC[u.id - 1]}</th>`).join('');
+  return `<div class="card">
+    <h3>학생 × 단원 현황</h3>
+    <div class="tablewrap"><table><thead><tr><th class="name">학생</th>${head}<th>도달</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="muted">${UNITS.map(u => CIRC[u.id - 1] + ' ' + u.title).join(' · ')}<br>칸 아래 숫자: 도전 횟수 · 마지막 학습일</p>
+  </div>`;
+}
+
+function tWrong(d) {
+  const names = {};
+  studentsOf(d).forEach(s => { names[s.sid] = s.name; });
+  const items = [];
+  UNITS.forEach(u => {
+    u.qs.forEach((q, i) => {
+      let wrong = 0;
+      let tried = 0;
+      const per = {};
+      d.forEach(r => {
+        if (r.unitId !== u.id) return;
+        tried++;
+        if (r.results[i] === false) {
+          wrong++;
+          per[r.studentId] = (per[r.studentId] || 0) + 1;
+        }
+      });
+      if (wrong > 0) items.push({ u: u, q: q, i: i, wrong: wrong, tried: tried, per: per });
+    });
+  });
+  if (!items.length) return emptyBox();
+  items.sort((a, b) => b.wrong - a.wrong || a.u.id - b.u.id || a.i - b.i);
+  const max = items[0].wrong;
+  const list = items.map(it => {
+    const chips = Object.entries(it.per).sort((a, b) => b[1] - a[1]).map(([sid, n]) =>
+      `<span class="chip ${n >= 2 ? 'rep' : ''}">${esc(names[sid] || sid)} ${n}회${n >= 2 ? ' · 반복 오답' : ''}</span>`
+    ).join('');
+    return `<div class="rank">
+      <div><b>${it.u.id}-${it.i + 1}</b> <span class="muted">${it.u.title}</span></div>
+      <div class="qsmall">${it.q.q}</div>
+      <div class="bar"><i style="width:${it.wrong / max * 100}%"></i></div>
+      <div class="muted">오답 ${it.wrong}회 / 응시 ${it.tried}회</div>
+      <div>${chips}</div>
+    </div>`;
+  }).join('');
+  return `<div class="card"><h3>자주 틀린 문항 (오답 많은 순)</h3>${list}</div>`;
+}
+
+function tHistory(d) {
+  const st = studentsOf(d);
+  if (!st.length) return emptyBox();
+  const opts = `<option value="">전체 학생</option>` + st.map(s =>
+    `<option value="${esc(s.sid)}" ${teacher.filter === s.sid ? 'selected' : ''}>${esc(s.name)} (${esc(s.sid)})</option>`
+  ).join('');
+  const list = d.filter(r => !teacher.filter || r.studentId === teacher.filter)
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .map(r => {
+      const u = unitById(r.unitId);
+      const ox = r.results.map(v => `<span class="ox ${v ? 'o' : 'x'}">${v ? 'O' : 'X'}</span>`).join('');
+      return `<div class="hist">
+        <div><b>${esc(r.name)}</b> · ${CIRC[r.unitId - 1] || ''} ${esc(u ? u.title : r.unitName)} <span class="muted">${r.attempt}회차</span>
+          <div class="muted">${fmt(r.timestamp)}</div></div>
+        <div style="text-align:right;flex:none">${ox}<div style="margin-top:4px"><span class="badge ${r.passed ? 'pass' : 'fail'}">${r.score}/3 ${r.passed ? '도달' : '미도달'}</span></div></div>
+      </div>`;
+    }).join('');
+  return `<div class="card"><h3>학습 이력</h3>
+    <select onchange="teacher.filter=this.value;renderTeacher()">${opts}</select>
+    <div style="margin-top:8px">${list}</div></div>`;
+}
+
+function tSettings() {
+  return `<div class="card">
+      <h3>데이터</h3>
+      <p class="muted">${SHEET_URL ? '구글 시트가 연결되어 있습니다.' : '구글 시트가 연결되지 않았습니다. 지금은 이 기기에 저장된 기록만 보입니다.'}</p>
+      <button class="btn ghost" onclick="loadTeacherData()">기록 다시 불러오기</button>
+      <button class="btn ghost" onclick="downloadCSV()">CSV 파일로 내려받기 (엑셀용)</button>
+    </div>
+    <div class="card">
+      <h3>구글 시트 연결 방법 (처음 한 번만)</h3>
+      <ol class="howto">
+        <li>구글 드라이브에서 <b>새 스프레드시트</b>를 만듭니다.</li>
+        <li>메뉴 <b>[확장 프로그램] → [Apps Script]</b>를 엽니다.</li>
+        <li>원래 있던 코드를 지우고, 아래 코드를 붙여 넣은 뒤 저장합니다. <code>READ_KEY</code>는 교사 비밀번호와 똑같이 맞춥니다.</li>
+        <li><b>[배포] → [새 배포]</b>에서 유형은 <b>웹 앱</b>, 실행 사용자는 <b>나</b>, 액세스 권한은 <b>모든 사용자</b>로 정하고 배포합니다. 권한 승인 창이 뜨면 허용합니다.</li>
+        <li>나온 웹 앱 URL(…/exec로 끝남)을 index.html 맨 위의 <code>SHEET_URL</code> 따옴표 안에 붙여 넣습니다.</li>
+      </ol>
+      <pre id="gasPre"></pre>
+      <button class="btn primary" onclick="copyGas()">Apps Script 코드 복사</button>
+    </div>
+    <div class="card">
+      <h3>이 기기 기록 관리</h3>
+      <p class="muted">이 기기(브라우저)에 저장된 풀이 기록을 지웁니다. 구글 시트에 이미 보낸 기록은 지워지지 않습니다.</p>
+      <button class="btn ghost" onclick="clearLocal()">이 기기 기록 모두 지우기</button>
+    </div>`;
+}
+
+function renderTeacher() {
+  const d = teacher.data || [];
+  const st = studentsOf(d);
+  const passCells = st.reduce((s, x) => s + UNITS.filter(u => statusOf(d, x.sid, u.id).s === 'pass').length, 0);
+  const tabs = [['matrix', '현황표'], ['wrong', '자주 틀린 문항'], ['history', '학습 이력'], ['settings', '설정']];
+  let body;
+  if (teacher.tab === 'matrix') body = tMatrix(d);
+  else if (teacher.tab === 'wrong') body = tWrong(d);
+  else if (teacher.tab === 'history') body = tHistory(d);
+  else body = tSettings();
+
+  show(`<div class="wrap wide">
+    <div class="topbar"><b style="font-size:20px;color:var(--ink)">교사용 화면</b><button class="back" onclick="leaveTeacher()">나가기</button></div>
+    ${teacher.err ? `<div class="notice">${esc(teacher.err)}</div>` : ''}
+    <div class="stats">
+      <div><b>${st.length}명</b><span>학생</span></div>
+      <div><b>${d.length}회</b><span>총 응시</span></div>
+      <div><b>${passCells} / ${st.length * 8}</b><span>도달한 단원 수</span></div>
+      <div><b>${teacher.source === 'sheet' ? '구글 시트' : '이 기기'}</b><span>데이터 출처</span></div>
+    </div>
+    <div class="tabs">${tabs.map(([k, v]) => `<button class="${teacher.tab === k ? 'on' : ''}" onclick="teacher.tab='${k}';renderTeacher()">${v}</button>`).join('')}</div>
+    ${body}
+  </div>`);
+  if (teacher.tab === 'settings') {
+    document.getElementById('gasPre').textContent = gasText();
+  }
+}
+
+function gasText() {
+  return document.getElementById('gasCode').textContent.trim();
+}
+
+function copyGas() {
+  const text = gasText();
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      alert('코드를 복사했어요.');
+    } catch (e) {
+      alert('복사하지 못했어요. 코드를 길게 눌러 직접 복사해 주세요.');
+    }
+    ta.remove();
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => alert('코드를 복사했어요.'), fallback);
+  } else {
+    fallback();
+  }
+}
+
+function downloadCSV() {
+  const d = teacher.data || [];
+  const head = ['일시', '학번', '이름', '단원번호', '단원명', '시도', '1번', '2번', '3번', '점수', '결과'];
+  const rows = d.slice().sort((a, b) => a.timestamp - b.timestamp).map(r => {
+    const u = unitById(r.unitId);
+    return [fmt(r.timestamp), r.studentId, r.name, r.unitId, u ? u.title : r.unitName, r.attempt]
+      .concat(r.results.map(v => (v ? 'O' : 'X')))
+      .concat([r.score, r.passed ? '도달' : '미도달']);
+  });
+  const csv = [head].concat(rows).map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '보충학습기록_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function clearLocal() {
+  if (!confirm('이 기기에 저장된 풀이 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+  localStorage.removeItem(LS_REC);
+  loadTeacherData();
+}
+
+/* ---------- 시작 ---------- */
+window.addEventListener('online', flushQueue);
+flushQueue();
+if (user) renderUnits();
+else renderStart();
+</script>
+</body>
+</html>
